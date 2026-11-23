@@ -30,6 +30,10 @@ const GeoTag = require('../models/geotag');
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+const { tagList } = require('../models/geotag-examples');
+
+const store = new GeoTagStore();
+const RADIUS = 0.01;
 
 /**
  * Route '/' for HTTP 'GET' requests.
@@ -62,6 +66,20 @@ router.get('/', (req, res) => {
 
 // TODO: ... your code here ...
 
+router.post('/tagging', (req, res) => {
+  const latitude = parseFloat(req.body.latitude);
+  const longitude = parseFloat(req.body.longitude);
+  const name = req.body.name;
+  const hashtag = req.body.hashtag;
+
+  const newTag = new GeoTag(name, latitude, longitude, hashtag);
+  store.addGeoTag(newTag);
+
+  const nearbyTags = store.getNearbyGeoTags(newTag, RADIUS);
+
+  res.render('index', {taglist: nearbyTags});
+})
+
 /**
  * Route '/discovery' for HTTP 'POST' requests.
  * (http://expressjs.com/de/4x/api.html#app.post.method)
@@ -79,5 +97,22 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+
+router.post('/discovery', (req, res) => {
+  const searchterm = req.body.searchterm;
+  const latitude = parseFloat(req.body.latitude);
+  const longitude = parseFloat(req.body.longitude);
+  const location = {latitude, longitude};
+ 
+  let nearbyTags;
+
+  if (searchterm) {
+    nearbyTags = store.searchNearbyGeoTags(location, RADIUS, searchterm);
+  } else {
+    nearbyTags = store.getNearbyGeoTags(location, RADIUS);
+  }
+
+  res.render('index', {taglist: nearbyTags});
+})
 
 module.exports = router;

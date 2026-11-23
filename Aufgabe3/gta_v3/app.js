@@ -43,6 +43,8 @@ app.use(express.urlencoded({ extended: false }));
  */
 
 // TODO: ... your code here ...
+//__dirname Pfad startet immer sicher bei app.js und setzt Ordnerpfad automatisch für jeweiliges Betriebssystem
+app.use(express.static(path.join(__dirname, 'public')))
 
 // Set dedicated script for routing
 app.use('/', indexRouter);
