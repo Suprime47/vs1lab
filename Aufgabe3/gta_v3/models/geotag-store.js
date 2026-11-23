@@ -1,5 +1,6 @@
 // File origin: VS1LAB A3
-
+const GeoTag = require('./geotag');
+const GeoTagExamples = require('./geotag-examples');
 /**
  * This script is a template for exercise VS1lab/Aufgabe3
  * Complete all TODOs in the code documentation.
@@ -24,9 +25,48 @@
  * - Keyword matching should include partial matches from name or hashtag fields. 
  */
 class InMemoryGeoTagStore{
-
+    #geoTags = [];
     // TODO: ... your code here ...
 
+    constructor() {
+        for (const tagData of GeoTagExamples.tagList) {
+            const [name, latitude, longitude, hashtag] = tagData;
+            this.addGeoTag(new GeoTag(name, latitude, longitude, hashtag))
+        }
+    }
+
+    addGeoTag(geoTag) {
+        this.#geoTags.push(geoTag);
+    }
+
+    removeGeoTag(name) {
+        this.#geoTags = this.#geoTags.filter(tag => tag.name !== name);
+    }
+
+    getNearbyGeoTags(location, radius) {
+        return this.#geoTags.filter(tag => this.#isNearby(tag, location, radius));
+    }
+
+    searchNearbyGeoTags(location, radius, keyword) {
+        return this.#geoTags.filter(tag => this.#isNearby(tag, location, radius) 
+            && this.#matchesKeyword(tag, keyword));
+    }
+
+    #isNearby(tag, location, radius) {
+        const deltaLatitude = tag.latitude - location.latitude;
+        const deltaLongitude =tag.longitude - location.longitude;
+        const distance = Math.sqrt(deltaLatitude * deltaLatitude + deltaLongitude * deltaLongitude);
+
+        return distance <= radius;
+    }
+
+    #matchesKeyword(tag, keyword) {
+        const searchTerm = keyword.toLowerCase();
+        const nameMatch = tag.name.toLowerCase().includes(searchTerm);
+        const hashtagMatch = tag.hashtag.toLowerCase().includes(searchTerm);
+
+        return nameMatch || hashtagMatch;
+    }
 }
 
 module.exports = InMemoryGeoTagStore
