@@ -46,7 +46,7 @@ const RADIUS = 0.01;
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
 });
 
 /**
@@ -77,7 +77,7 @@ router.post('/tagging', (req, res) => {
 
   const nearbyTags = store.getNearbyGeoTags(newTag, RADIUS);
 
-  res.render('index', {taglist: nearbyTags});
+  res.render('index', {taglist: nearbyTags, latitude: latitude, longitude: longitude});
 })
 
 /**
@@ -112,7 +112,7 @@ router.post('/discovery', (req, res) => {
     nearbyTags = store.getNearbyGeoTags(location, RADIUS);
   }
 
-  res.render('index', {taglist: nearbyTags});
+  res.render('index', {taglist: nearbyTags, latitude: latitude, longitude: longitude});
 })
 
 module.exports = router;

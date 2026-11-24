@@ -37,12 +37,12 @@
                     <legend>Add a new Geo Tag</legend>
                     <label for="taggingLatitude">Latitude:</label>
                     <input type="text" id="taggingLatitude" name="latitude"
-                           value="49.0094"
+                           value="<%= latitude %>"
                            readonly
                            placeholder="0.0">
                     <label for="taggingLongitude">Longitude:</label>
                     <input type="text" id="taggingLongitude" name="longitude"
-                           value="8.4044"
+                           value="<%= longitude %>"
                            readonly
                            placeholder="0.0">
                     <label for="taggingName">Name:</label>
@@ -76,13 +76,13 @@
                     <input type="text" id="discoverySearchterm" name="searchterm"
                            placeholder="e.g. Berlin"
                            maxlength="11"
-                           pattern="#[A-Za-zÄÖÜäöüß]{1,10}">
+                           pattern="[A-Za-zÄÖÜäöüß]{1,10}">
                     <input type="hidden" id="discoveryLatitude" name="latitude"
-                           value="49.0094"
+                           value="<%= latitude %>"
                            readonly
                            placeholder="0.0">
                     <input type="hidden" id="discoveryLongitude" name="longitude"
-                           value="8.4044"
+                           value="<%= longitude %>"
                            readonly
                            placeholder="0.0">
                     <button type="submit">Search</button>
@@ -101,7 +101,7 @@
                     </ul>
                 </div>
 
-                <div id="map" class="col-8 discovery__map">
+                <div id="map" class="col-8 discovery__map" data-tags="<%= JSON.stringify(taglist) %>">
                     <img src="./images/mapview.jpg" alt="a map with locations" id="mapView" />
                     <span>Result map</span>
                 </div>
@@ -113,6 +113,8 @@
     <footer class="footer">
         <span>(c) 2026 HKA_IWI_VSYS</span>
     </footer>
+    <script src="./javascripts/map-manager.js"></script>
+    <script src="./javascripts/location-helper.js"></script>
     <script src="./javascripts/geotagging.js"></script>
 </body>
 
