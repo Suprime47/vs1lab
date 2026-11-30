@@ -91,72 +91,41 @@ class LocationHelper {
 }
 
 /**
- * A class to help using the Leaflet map service.
- */
-class MapManager {
-
-    #map
-    #markers
-
-    /**
-    * Initialize a Leaflet map
-    * @param {number} latitude The map center latitude
-    * @param {number} longitude The map center longitude
-    * @param {number} zoom The map zoom, defaults to 18
-    */
-    initMap(latitude, longitude, zoom = 18) {
-        // set up dynamic Leaflet map
-        this.#map = L.map('map').setView([latitude, longitude], zoom);
-        var mapLink = '<a href="http://openstreetmap.org">OpenStreetMap</a>';
-        L.tileLayer(
-            'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; ' + mapLink + ' Contributors'}).addTo(this.#map);
-        this.#markers = L.layerGroup().addTo(this.#map);
-    }
-
-    /**
-    * Update the Markers of a Leaflet map
-    * @param {number} latitude The map center latitude
-    * @param {number} longitude The map center longitude
-    * @param {{latitude, longitude, name}[]} tags The map tags, defaults to just the current location
-    */
-    updateMarkers(latitude, longitude, tags = []) {
-        // delete all markers
-        this.#markers.clearLayers();
-        L.marker([latitude, longitude])
-            .bindPopup("Your Location")
-            .addTo(this.#markers);
-        for (const tag of tags) {
-            L.marker([tag.latitude,tag.longitude])
-                .bindPopup(tag.name)
-                .addTo(this.#markers);  
-        }
-    }
-}
-
-/**
  * TODO: 'updateLocation'
  * A function to retrieve the current location and update the page.
  * It is called once the page has been fully loaded.
  */
 // ... your code here ...
 function updateLocation() {
-    LocationHelper.findLocation((helper) => {
+    const map = document.getElementById('map');
+    const tags = JSON.parse(map.dataset.tags); // Liest die GeoTags aus dem HTML ein.
+
+    const taggingLatitude = document.getElementById('taggingLatitude');
+    const taggingLongitude = document.getElementById('taggingLongitude');
+    const discoveryLatitude = document.getElementById('discoveryLatitude');
+    const discoveryLongitude = document.getElementById('discoveryLongitude');
+
+    function showLocation(latitude, longitude) {
         const mapManager = new MapManager();
-        const map = document.getElementById("map");
 
-        while (map.hasChildNodes())
-            map.removeChild(map.firstChild);
+        map.replaceChildren(); // Entfernt das Platzhalterbild vor dem Kartenaufbau.
+        mapManager.initMap(latitude, longitude);
+        mapManager.updateMarkers(latitude, longitude, tags); // Übergibt auch die Discovery-Treffer.
 
-        mapManager.initMap(helper.latitude, helper.longitude);
-        mapManager.updateMarkers(helper.latitude,helper.longitude);
+        taggingLatitude.value = latitude;
+        taggingLongitude.value = longitude;
+        discoveryLatitude.value = latitude;
+        discoveryLongitude.value = longitude;
+    }
 
-        document.getElementById("taggingLatitude").value = helper.latitude;
-        document.getElementById("discoveryLatitude").value = helper.latitude;
+    if (document.body.dataset.useBrowserLocation === 'true') {
+        LocationHelper.findLocation((location) => {
+            showLocation(location.latitude, location.longitude);
+        });
+        return;
+    }
 
-        document.getElementById("taggingLongitude").value = helper.longitude;
-        document.getElementById("discoveryLongitude").value = helper.longitude;
-    });
+    showLocation(taggingLatitude.value, taggingLongitude.value);
 }
 
 // Wait for the page to fully load its DOM content, then call updateLocation

@@ -215,6 +215,9 @@ form button[type="submit"] {
   text-align: left;
 }
 
+#map {
+  height: 360px; /* Hält die Karte unabhängig von der Anzahl der Suchtreffer gleich hoch. */
+}
 
 /* ### TODO ### Media Queries */
 

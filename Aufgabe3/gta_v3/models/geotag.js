@@ -12,7 +12,13 @@
 class GeoTag {
 
     // TODO: ... your code here ...
-    
+    constructor(name, latitude, longitude, hashtag = '') {
+        this.name = name;                   // Saved Namen vom GeoTag
+        this.latitude = Number(latitude);   // Ändert Breitengrad Zahl
+        this.longitude = Number(longitude); // Ändert Längengrad Zahl 
+        this.hashtag = hashtag;             // Speichert Hashtag
+    }
 }
+    
 
 module.exports = GeoTag;

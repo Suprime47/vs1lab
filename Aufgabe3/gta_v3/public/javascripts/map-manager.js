@@ -46,15 +46,34 @@
     * @param {{latitude, longitude, name}[]} tags The map tags, defaults to just the current location
     */
     updateMarkers(latitude, longitude, tags = []) {
-        // delete all markers
+    // delete all markers
         this.#markers.clearLayers();
-        L.marker([latitude, longitude], { icon: this.#defaultIcon })
-            .bindPopup("Your Location")
+
+        const location = [latitude, longitude];
+        const positions = [location]; // Der Kartenausschnitt umfasst auch den Standort.
+
+        L.marker(location, { icon: this.#defaultIcon })
+            .bindPopup('Your Location')
             .addTo(this.#markers);
+
         for (const tag of tags) {
-            L.marker([tag.latitude,tag.longitude], { icon: this.#defaultIcon })
-                .bindPopup(tag.name)
-                .addTo(this.#markers);  
+            const position = [tag.latitude, tag.longitude];
+            const popup = document.createElement('span');
+            popup.textContent = tag.name; // Zeigt den Namen als Text an.
+
+            L.marker(position, { icon: this.#defaultIcon })
+                .bindPopup(popup)
+                .addTo(this.#markers);
+
+            positions.push(position);
+        }
+
+        if (tags.length > 0) {
+            // Zoomt so, dass Standort und Treffer sichtbar sind.
+            this.#map.fitBounds(positions, {
+                padding: [24, 24],
+                maxZoom: 18
+            });
         }
     }
 }
