@@ -48,13 +48,28 @@
     updateMarkers(latitude, longitude, tags = []) {
         // delete all markers
         this.#markers.clearLayers();
-        L.marker([latitude, longitude], { icon: this.#defaultIcon })
-            .bindPopup("Your Location")
-            .addTo(this.#markers);
+        const location = [latitude, longitude];
+        const positions = [location];
+
+        L.marker(location, {icon: this.#defaultIcon}).bindPopup('Your Location').addTo(this.#markers);
+
         for (const tag of tags) {
-            L.marker([tag.latitude,tag.longitude], { icon: this.#defaultIcon })
+            const position = [tag.latitude, tag.longitude];
+            const popup = document.createElement('span');
+            popup.textContent = tag.name;
+
+            L.marker(position, { icon: this.#defaultIcon })
                 .bindPopup(tag.name)
-                .addTo(this.#markers);  
+                .addTo(this.#markers);
+            
+            position.push(position);
+        }
+
+        if (tags.length > 0) {
+            this.#map.fitBounds(positions, {
+                padding: [24, 24],
+                maxZoom: 18
+            });
         }
     }
 }

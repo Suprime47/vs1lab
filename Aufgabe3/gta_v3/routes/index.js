@@ -30,6 +30,32 @@ const GeoTag = require('../models/geotag');
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+const GeoTagExamples = require('../models/geotag-examples');
+
+const geoTagStore = new GeoTagStore();
+const SEARCHING_RADIUS_IN_KM = 1;
+const defaultLocation = {
+  latitude: 49.0094,
+  longitude: 8.4044
+};
+
+for (const examples of GeoTagExamples.tagList)
+  geoTagStore.addGeoTag(new GeoTag(...examples));
+
+function readLocation(body) {
+  const {latitude, longitude} = body;
+
+  if (typeof latitude !== 'string' || typeof longitude !== 'string' 
+        || latitude.trim() === '' || longitude.trim() === '') return null;
+
+  const latitudeNumber = Number(latitude);
+  const longitudeNumber = Number(longitude);
+
+  if (!Number.isFinite(latitudeNumber) || Math.abs(latitudeNumber) > 90
+        || !Number.isFinite(longitudeNumber) || Math.abs(longitudeNumber) > 180) return null;
+
+  return {latitude: latitudeNumber, longitude: longitudeNumber};
+}
 
 /**
  * Route '/' for HTTP 'GET' requests.
@@ -42,7 +68,10 @@ const GeoTagStore = require('../models/geotag-store');
 
 // TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { 
+    taglist: [],
+    ...defaultLocation,
+    userBrowserLocation: true});
 });
 
 /**
@@ -61,7 +90,25 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.post('/tagging', (req, res) => {
+  const body = req.body ?? {};
+  const location = readLocation(body);
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const hashtag = typeof body.hashtag === 'string' ? body.hashtag.trim() : '';
 
+  if (!location || !name)
+    return res.status(400).send('Name and valid coordinates are required.');
+
+  const geoTag = new GeoTag(name, location.latitude, location.longitude, hashtag);
+  //  Speichert den Tag bevor gesucht wird
+  geoTagStore.addGeoTag(geoTag);
+
+  res.render('index', {
+    taglist: geoTagStore.getNearbyGeoTags(location, SEARCHING_RADIUS_IN_KM),
+    ...location,
+    userBrowserLocation: false
+  });
+});
 /**
  * Route '/discovery' for HTTP 'POST' requests.
  * (http://expressjs.com/de/4x/api.html#app.post.method)
@@ -79,5 +126,23 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.post('/discovery', (req, res) => {
+  const body = req.body ?? {};
+  const location = readLocation(body);
+  const searchTerm = typeof body.searchTerm === 'string' ? body.searchTerm.trim() : '';
+
+  if (!location)
+    return res.status(400).send('Valid coordinates are required.');
+
+  const taglist = searchTerm ? 
+        geoTagStore.searchNearbyGeoTags(locations, searchTerm, SEARCHING_RADIUS_IN_KM) 
+        : geoTagStore.getNearbyGeoTags(location, SEARCHING_RADIUS_IN_KM);
+
+  res.render('index', {
+    taglist,
+    ...location,
+    userBrowserLocation: false
+  });
+});
 
 module.exports = router;
