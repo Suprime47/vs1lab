@@ -26,6 +26,7 @@ const GeoTagExamples = require('./geotag-examples');
  */
 class InMemoryGeoTagStore{
     #geoTags = [];
+    #nextId = 1;
     // TODO: ... your code here ...
 
     constructor() {
@@ -36,11 +37,31 @@ class InMemoryGeoTagStore{
     }
 
     addGeoTag(geoTag) {
+        geoTag.id = this.#nextId++;
         this.#geoTags.push(geoTag);
+    }
+
+    getGeoTagById(id) {
+        return this.#geoTags.find(tag => tag.id === id);
+    }
+
+    updateGeoTag(id, geoTag) {
+        const index = this.#geoTags.findIndex(tag => tag.id === id);
+        if (index === -1) return undefined;
+
+        geoTag.id = id;
+        this.#geoTags[index] = geoTag;
+        return geoTag;
     }
 
     removeGeoTag(name) {
         this.#geoTags = this.#geoTags.filter(tag => tag.name !== name);
+    }
+
+    removeGeoTagById(id) {
+        const tag = this.getGeoTagById(id);
+        this.#geoTags = this.#geoTags.filter(t => t.id !== id);
+        return tag;
     }
 
     getNearbyGeoTags(location, radius) {

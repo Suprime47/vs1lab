@@ -27,7 +27,22 @@ const GeoTag = require('../models/geotag');
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
 
+const store = new GeoTagStore();
+const RADIUS = 0.01;
+
 // App routes (A3)
+
+/**
+ * Route '/' for HTTP 'GET' requests.
+ * (http://expressjs.com/de/4x/api.html#app.get.method)
+ *
+ * Requests cary no parameters
+ *
+ * As response, the ejs-template is rendered without geotag objects.
+ */
+router.get('/', (req, res) => {
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
+});
 
 /**
  * Route '/' for HTTP 'GET' requests.
@@ -39,7 +54,7 @@ const GeoTagStore = require('../models/geotag-store');
  */
 
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
 });
 
 // API routes (A4)
@@ -58,6 +73,22 @@ router.get('/', (req, res) => {
 
 // TODO: ... your code here ...
 
+router.get('/api/geotags', (req, res) => {
+  const { searchterm, latitude, longitude } = req.query;
+
+  // Ohne Koordinaten wird nicht nach Radius gefiltert (Radius unendlich).
+  const hasLocation = latitude !== undefined && longitude !== undefined;
+  const location = hasLocation
+    ? { latitude: parseFloat(latitude), longitude: parseFloat(longitude) }
+    : { latitude: 0, longitude: 0 };
+  const radius = hasLocation ? RADIUS : Infinity;
+
+  const tags = searchterm
+    ? store.searchNearbyGeoTags(location, radius, searchterm)
+    : store.getNearbyGeoTags(location, radius);
+
+  res.json(tags);
+});
 
 /**
  * Route '/api/geotags' for HTTP 'POST' requests.
@@ -71,7 +102,12 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
-
+router.post('/api/geotags', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  const tag = new GeoTag(name, latitude, longitude, hashtag);
+  store.addGeoTag(tag);
+  res.status(201).location(`/api/geotags/${tag.id}`).json(tag);
+});
 
 /**
  * Route '/api/geotags/:id' for HTTP 'GET' requests.
@@ -84,7 +120,9 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
-
+router.get('/api/geotags/:id', (req, res) => {
+  res.json(store.getGeoTagById(Number(req.params.id)));
+});
 
 /**
  * Route '/api/geotags/:id' for HTTP 'PUT' requests.
@@ -101,7 +139,11 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
-
+router.put('/api/geotags/:id', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  const tag = new GeoTag(name, latitude, longitude, hashtag);
+  res.json(store.updateGeoTag(Number(req.params.id), tag));
+});
 
 /**
  * Route '/api/geotags/:id' for HTTP 'DELETE' requests.
@@ -115,5 +157,8 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.delete('/api/geotags/:id', (req, res) => {
+  res.json(store.removeGeoTagById(Number(req.params.id)));
+});
 
 module.exports = router;

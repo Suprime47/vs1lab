@@ -32,6 +32,7 @@ var GEOLOCATION_API = {
 // If there are problems with it, comment out the line.
 GEOLOCATION_API = navigator.geolocation;
 
+let mapManager;
 
 /**
  * TODO: 'updateLocation'
@@ -58,7 +59,7 @@ function updateLocation() {
 }
 
 function renderMap(latitude, longitude) {
-    const mapManager = new MapManager();
+    mapManager = new MapManager();  //const weg, damit let mapManager nicht verdeckt wird durch lokale variable
 
     const map = document.getElementById("map");
 
@@ -74,7 +75,60 @@ function renderMap(latitude, longitude) {
     mapManager.initMap(latitude, longitude);
     mapManager.updateMarkers(latitude, longitude, tags);
 }
+
+// Tagging-Formular: GeoTag per POST (JSON) an den Server senden, danach Discovery aktualisieren
+async function addTag(event) {
+    event.preventDefault();
+
+    const tag = {
+        name: document.getElementById("taggingName").value,
+        latitude: parseFloat(document.getElementById("taggingLatitude").value),
+        longitude: parseFloat(document.getElementById("taggingLongitude").value),
+        hashtag: document.getElementById("taggingHashtag").value
+    };
+
+    await fetch("/api/geotags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(tag)
+    });
+
+    await updateDiscovery();
+}
+
+// Discovery-Formular: neuen Filter anwenden
+function filterTags(event) {
+    event.preventDefault();
+    updateDiscovery();
+}
+
+// Holt die Tags per GET (Query-Parameter) und aktualisiert Ergebnisliste und Karte
+async function updateDiscovery() {
+    const latitude = document.getElementById("discoveryLatitude").value;
+    const longitude = document.getElementById("discoveryLongitude").value;
+    const query = new URLSearchParams({
+        searchterm: document.getElementById("discoverySearchterm").value,
+        latitude: latitude,
+        longitude: longitude
+    });
+
+    const response = await fetch("/api/geotags?" + query);
+    const tags = await response.json();
+
+    const list = document.getElementById("discoveryResults");
+    list.innerHTML = "";
+    for (const tag of tags) {
+        const item = document.createElement("li");
+        item.textContent = `${tag.name} ( ${tag.latitude},${tag.longitude}) ${tag.hashtag}`;
+        list.appendChild(item);
+    }
+
+    mapManager.updateMarkers(latitude, longitude, tags);
+}
+
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
     updateLocation();
+    document.getElementById("tag-form").addEventListener("submit", addTag);
+    document.getElementById("discoveryFilterForm").addEventListener("submit", filterTags);
 });
