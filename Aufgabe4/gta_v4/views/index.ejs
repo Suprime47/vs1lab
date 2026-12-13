@@ -97,6 +97,12 @@
                         <% }); %>
 
                     </ul>
+                    <!-- ######### Bonus -->
+                    <div class="discovery__pagination">
+                        <button type="button" id="discoveryPrev" aria-label="Previous page">&lsaquo;</button>
+                        <span id="discoveryPageInfo">1/1 (0)</span>
+                        <button type="button" id="discoveryNext" aria-label="Next page">&rsaquo;</button>
+                    </div>
                 </div>
 
                 <div id="map" class="col-8 discovery__map" data-tags="<%= JSON.stringify(taglist) %>">

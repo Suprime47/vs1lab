@@ -33,6 +33,10 @@ var GEOLOCATION_API = {
 GEOLOCATION_API = navigator.geolocation;
 
 let mapManager;
+//  --- Bonus   --- //
+let currentPage = 1;
+let totalPages = 1;
+//  -------------- //
 
 /**
  * TODO: 'updateLocation'
@@ -103,17 +107,22 @@ function filterTags(event) {
 }
 
 // Holt die Tags per GET (Query-Parameter) und aktualisiert Ergebnisliste und Karte
-async function updateDiscovery() {
+async function updateDiscovery(page = 1) {  // () für 4.2.1/4.2.2
     const latitude = document.getElementById("discoveryLatitude").value;
     const longitude = document.getElementById("discoveryLongitude").value;
     const query = new URLSearchParams({
         searchterm: document.getElementById("discoverySearchterm").value,
         latitude: latitude,
-        longitude: longitude
+        longitude: longitude,
+        page: page
     });
 
     const response = await fetch("/api/geotags?" + query);
-    const tags = await response.json();
+    //  --- Bonus   --- //
+    const result = await response.json();
+    const tags = result.tags;   //await response.json(); 4.2.1/4.2.2
+    currentPage = result.page;
+    totalPages = result.totalPages;
 
     const list = document.getElementById("discoveryResults");
     list.innerHTML = "";
@@ -123,12 +132,30 @@ async function updateDiscovery() {
         list.appendChild(item);
     }
 
+    //  --- Bonus   --- //
+    document.getElementById("discoveryPageInfo").textContent = `${currentPage}/${totalPages}(${result.total})`;
+
     mapManager.updateMarkers(latitude, longitude, tags);
 }
+
+//  --- Bonus   --- //
+function previousPage() {
+    if (currentPage > 1)
+        updateDiscovery(currentPage - 1);
+}
+
+function nextPage() {
+    if (currentPage < totalPages)
+        updateDiscovery(currentPage + 1);
+}
+
 
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
     updateLocation();
     document.getElementById("tag-form").addEventListener("submit", addTag);
     document.getElementById("discoveryFilterForm").addEventListener("submit", filterTags);
+    //  --- Bonus   --- //
+    document.getElementById("discoveryPrev").addEventListener("click", previousPage);
+    document.getElementById("discoveryNext").addEventListener("click", nextPage);
 });

@@ -30,6 +30,9 @@ const GeoTagStore = require('../models/geotag-store');
 const store = new GeoTagStore();
 const RADIUS = 0.01;
 
+//  --- Bonus --- //
+const PAGE_SIZE = 5;
+
 // App routes (A3)
 
 /**
@@ -87,7 +90,16 @@ router.get('/api/geotags', (req, res) => {
     ? store.searchNearbyGeoTags(location, radius, searchterm)
     : store.getNearbyGeoTags(location, radius);
 
-  res.json(tags);
+  //  --- Bonus --- //
+  const page = Number(req.query.page) || 1;
+
+  res.json({
+    tags: tags.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    page,
+    totalPages: Math.ceil(tags.length / PAGE_SIZE) || 1,
+    total: tags.length
+  });
+  //res.json(tags); 4.2.1/4.2.2
 });
 
 /**
