@@ -26,6 +26,10 @@ const GeoTag = require('../models/geotag');
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+const { tagList } = require('../models/geotag-examples');
+
+const store = new GeoTagStore();
+const RADIUS = 0.01;
 
 // App routes (A3)
 
@@ -39,7 +43,7 @@ const GeoTagStore = require('../models/geotag-store');
  */
 
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
 });
 
 // API routes (A4)
@@ -57,7 +61,27 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.get('/api/geotags', (req, res) => {
+  const searchTerm = req.query.searchterm;
+  const latitude = parseFloat(req.query.latitude);
+  const longitude = parseFloat(req.query.longitude);
+  const hasCoordinates = !isNaN(latitude) && !isNaN(longitude);
 
+  let result;
+  if (hasCoordinates && searchTerm) {
+    result = store.searchNearbyGeoTags({ latitude, longitude }, RADIUS, searchTerm);
+  } else if (hasCoordinates) {
+    result = store.getNearbyGeoTags({ latitude, longitude }, RADIUS);
+  } else if (searchTerm) {
+    const term = searchTerm.toLowerCase();
+    result = store.getAllGeoTags().filter(tag =>
+      tag.name.toLowerCase().includes(term) || tag.hashtag.toLowerCase().includes(term)
+    );
+  } else {
+    result = store.getAllGeoTags();
+  }
+  res.status(200).json(result);
+});
 
 /**
  * Route '/api/geotags' for HTTP 'POST' requests.
@@ -71,7 +95,19 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.post('/api/geotags', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  
+  if (!name || latitude === undefined || longitude === undefined) {
+    return res.status(400).json({ error: 'Missing required fields: name, latitude, longitude' });
+  }
+  
+  const newTag = new GeoTag(name, parseFloat(latitude), parseFloat(longitude), hashtag || '');
+  const createdTag = store.addGeoTag(newTag);
 
+  res.location(`/api/geotags/${createdTag.id}`);
+  res.status(201).json(createdTag);
+});
 
 /**
  * Route '/api/geotags/:id' for HTTP 'GET' requests.
@@ -84,6 +120,16 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.get('/api/geotags/:id', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const tag = store.getGeoTagById(id);
+  
+  if (!tag) {
+    return res.status(404).json({ error: 'GeoTag not found' });
+  }
+
+  res.status(200).json(tag);
+});
 
 
 /**
@@ -102,6 +148,17 @@ router.get('/', (req, res) => {
 
 // TODO: ... your code here ...
 
+router.put('/api/geotags/:id', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const updatedTag = store.updateGeoTag(id, req.body);
+
+  if (!updatedTag) {
+    return res.status(404).json({ error: 'GeoTag not found' });
+  }
+
+  res.status(200).json(updatedTag);
+});
+
 
 /**
  * Route '/api/geotags/:id' for HTTP 'DELETE' requests.
@@ -115,5 +172,15 @@ router.get('/', (req, res) => {
  */
 
 // TODO: ... your code here ...
+router.delete('/api/geotags/:id', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const deletedTag = store.removeGeoTagById(id);
+
+  if (!deletedTag) {
+    return res.status(404).json({ error: 'GeoTag not found' });
+  }
+
+  res.status(200).json(deletedTag);
+});
 
 module.exports = router;

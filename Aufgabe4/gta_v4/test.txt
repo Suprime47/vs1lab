@@ -1,0 +1,12 @@
+1. Erstellen
+'{"name":"Mensa","latitude":49.0145,"longitude":8.391,"hashtag":"#food"}' | curl.exe -i -X POST http://localhost:3000/api/geotags -H "Content-Type: application/json" --data-binary "@-"
+2. Einzeln Auslesen
+curl.exe -i http://localhost:3000/api/geotags/12
+3. Ändern
+'{"name":"MensaHKA","latitude":49.0145,"longitude":8.391,"hashtag":"#lunch"}' | curl.exe -i -X PUT http://localhost:3000/api/geotags/12 -H "Content-Type: application/json" --data-binary "@-"
+4. Suchen
+curl.exe -i "http://localhost:3000/api/geotags?latitude=49.013790&longitude=8.390071&searchterm=lunch"
+5. Löschen
+curl.exe -i -X DELETE http://localhost:3000/api/geotags/12
+6. Kontrolle
+curl.exe -i http://localhost:3000/api/geotags/12
