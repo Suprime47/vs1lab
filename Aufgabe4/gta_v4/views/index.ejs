@@ -99,6 +99,11 @@
                         <% }); %>
 
                     </ul>
+                    <div id="paginationControls" class="pagination">    
+                        <button type="button" id="prevPage" disabled>Zurück</button>
+                        <span id="pageInfo">Seite 1 / 1</span>
+                        <button type="button" id="nextPage" disabled>Weiter</button>
+                    </div>
                 </div>
 
                 <div id="map" class="col-8 discovery__map" data-tags="<%= JSON.stringify(taglist) %>">

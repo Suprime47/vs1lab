@@ -80,6 +80,21 @@ router.get('/api/geotags', (req, res) => {
   } else {
     result = store.getAllGeoTags();
   }
+
+  //Bonus
+  if (req.query.page) {
+    const page = parseInt(req.query.page, 10);
+    const limit = parseInt(req.query.limit, 10) || 5;
+    const start = (page - 1) * limit;
+
+    return res.status(200).json({
+      tags: result.slice(start, start + limit),
+      page: page,
+      totalPages: Math.ceil(result.length / limit) || 1
+    });
+  }
+
+
   res.status(200).json(result);
 });
 

@@ -33,7 +33,8 @@ var GEOLOCATION_API = {
 //GEOLOCATION_API = navigator.geolocation;
 
 let mapManager = null;
-
+let currentPage = 1;
+const PAGE_SIZE = 5;
 
 /**
  * TODO: 'updateLocation'
@@ -91,18 +92,26 @@ function updateDiscoveryResults(tags) {
     renderMap(latitude, longitude, tags);
 }
 
-async function fetchDiscoveryTags(searchterm = "") {
+async function fetchDiscoveryTags(searchterm = "", page = 1) {
     const latitude = document.getElementById("discoveryLatitude").value;
     const longitude = document.getElementById("discoveryLongitude").value;
 
-    const params = new URLSearchParams({ latitude, longitude});
+    const params = new URLSearchParams({ latitude, longitude, page: page, limit: PAGE_SIZE });
     if (searchterm) {
         params.append("searchterm", searchterm);
     }
 
     const response = await fetch(`/api/geotags?${params.toString()}`);
-    const tags = await response.json();
-    updateDiscoveryResults(tags);
+    const data = await response.json();
+    updateDiscoveryResults(data.tags);
+    updatePaginationWidget(data.page, data.totalPages);
+}
+
+function updatePaginationWidget(page, totalPages) {
+    currentPage = page;
+    document.getElementById("pageInfo").textContent = `Seite ${page} / ${totalPages}`;
+    document.getElementById("prevPage").disabled = (page <= 1);
+    document.getElementById("nextPage").disabled = (page >= totalPages);
 }
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
@@ -138,5 +147,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const searchterm = document.getElementById("discoverySearchterm").value;
         await fetchDiscoveryTags(searchterm);
         document.getElementById("discoverySearchterm").value = "";
+    });
+
+    document.getElementById("prevPage").addEventListener("click", async () => {
+        if (currentPage > 1) {
+            const searchterm = document.getElementById("discoverySearchterm").value;
+            await fetchDiscoveryTags(searchterm, currentPage - 1);
+        }
+    });
+
+    document.getElementById("nextPage").addEventListener("click", async () => {
+        const searchterm = document.getElementById("discoverySearchterm").value;
+        await fetchDiscoveryTags(searchterm, currentPage + 1);
     });
 });    
